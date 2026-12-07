@@ -1,0 +1,35 @@
+Selected model: log_price ~ log_distance + I(age**2) + age + date + stores + latitude + longitude
+
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:              log_price   R-squared:                       0.736
+Model:                            OLS   Adj. R-squared:                  0.730
+Method:                 Least Squares   F-statistic:                     128.6
+Date:                Mon, 07 Dec 2026   Prob (F-statistic):           1.95e-89
+Time:                        16:02:47   Log-Likelihood:                 64.612
+No. Observations:                 331   AIC:                            -113.2
+Df Residuals:                     323   BIC:                            -82.81
+Df Model:                           7                                         
+Covariance Type:            nonrobust                                         
+================================================================================
+                   coef    std err          t      P>|t|      [0.025      0.975]
+--------------------------------------------------------------------------------
+Intercept    -1002.1389    139.197     -7.199      0.000   -1275.985    -728.292
+log_distance    -0.1436      0.018     -8.173      0.000      -0.178      -0.109
+I(age ** 2)      0.0004   9.37e-05      4.403      0.000       0.000       0.001
+age             -0.0222      0.004     -5.698      0.000      -0.030      -0.015
+date             0.1764      0.040      4.434      0.000       0.098       0.255
+stores           0.0117      0.005      2.156      0.032       0.001       0.022
+latitude         9.2649      1.055      8.784      0.000       7.190      11.340
+longitude        3.4591      0.983      3.520      0.000       1.526       5.392
+==============================================================================
+Omnibus:                      126.408   Durbin-Watson:                   1.976
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             2247.863
+Skew:                          -1.085   Prob(JB):                         0.00
+Kurtosis:                      15.581   Cond. No.                     2.60e+07
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 2.6e+07. This might indicate that there are
+strong multicollinearity or other numerical problems.

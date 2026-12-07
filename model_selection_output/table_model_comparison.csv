@@ -1,0 +1,7 @@
+model,formula,p,R2,adj_R2,AIC,BIC,Cp,CV_MSE
+M0,price ~ distance,2,0.4852,0.4837,2420.9924,2428.5966,234.024,87.7415
+M1,price ~ distance + age + date + stores + latitude + longitude,7,0.612,0.6048,2337.4331,2364.0479,105.8879,67.6647
+M2,price ~ log_distance + age + date + stores + latitude + longitude,7,0.681,0.6751,2272.5464,2299.1612,30.6078,55.5346
+M3,price ~ log_distance + I(age**2) + age + date + stores + latitude + longitude,8,0.7036,0.6972,2250.2436,2280.6605,8.0,51.8782
+M4,log_price ~ log_distance + age + date + stores + latitude + longitude,7,0.7201,0.7149,-95.9318,-69.317,25.3846,55.4528
+M5,log_price ~ log_distance + I(age**2) + age + date + stores + latitude + longitude,8,0.7359,0.7302,-113.2233,-82.8064,8.0,51.0701
