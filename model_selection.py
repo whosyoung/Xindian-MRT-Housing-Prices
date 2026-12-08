@@ -1,4 +1,5 @@
-import os
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -7,10 +8,12 @@ import statsmodels.formula.api as smf
 from scipy import stats
 from sklearn.model_selection import KFold
 
-os.makedirs("model_selection_output", exist_ok=True)
+ROOT = Path(__file__).resolve().parent
+OUTPUT = ROOT / "model_selection_output"
+OUTPUT.mkdir(exist_ok=True)
 
 # Part 2: Model Selection, training set only
-train = pd.read_csv("train_data.csv")
+train = pd.read_csv(ROOT / "data" / "train_data.csv")
 train["log_distance"] = np.log(train["distance"])
 train["log_price"] = np.log(train["price"])
 n = len(train)
@@ -59,7 +62,7 @@ for k, m in fits.items():
         "CV_MSE": cv_mse(formulas[k], log_response[k]),
     })
 comp = pd.DataFrame(rows)
-comp.round(4).to_csv("model_selection_output/table_model_comparison.csv", index=False)
+comp.round(4).to_csv(OUTPUT / "table_model_comparison.csv", index=False)
 print(comp.drop(columns="formula").round(3).to_string(index=False))
 
 # Partial F-tests
@@ -79,7 +82,7 @@ for term in ["log_distance:age", "log_distance:stores", "log_distance:date",
     inter_rows.append({"term": term, "F": a["F"][1], "p_value": a["Pr(>F)"][1],
                        "adj_R2": m.rsquared_adj, "AIC": m.aic, "BIC": m.bic})
 inter = pd.DataFrame(inter_rows)
-inter.round(4).to_csv("model_selection_output/table_interactions.csv", index=False)
+inter.round(4).to_csv(OUTPUT / "table_interactions.csv", index=False)
 print("\nM5: adj_R2 = %.4f, AIC = %.2f, BIC = %.2f" % (fits["M5"].rsquared_adj, fits["M5"].aic, fits["M5"].bic))
 print(inter.round(4).to_string(index=False))
 
@@ -90,7 +93,7 @@ for term in ["I(age**2)", "date", "stores", "latitude", "longitude"]:
     m = smf.ols("log_price ~ " + " + ".join(rest), train).fit()
     drop_rows.append({"dropped": term, "adj_R2": m.rsquared_adj, "AIC": m.aic, "BIC": m.bic})
 drop = pd.DataFrame(drop_rows)
-drop.round(4).to_csv("model_selection_output/table_drop_one.csv", index=False)
+drop.round(4).to_csv(OUTPUT / "table_drop_one.csv", index=False)
 print("\nDrop one term from M5")
 print(drop.round(3).to_string(index=False))
 
@@ -110,7 +113,7 @@ ax[1].set_ylabel("Unit price (NT$10,000 per ping)")
 ax[1].set_title("Log distance")
 fig.suptitle("Figure 5. Unit price against raw and log MRT distance (red: LOWESS)")
 fig.tight_layout()
-fig.savefig("model_selection_output/figure5_distance_vs_logdistance.png", dpi=300, bbox_inches="tight")
+fig.savefig(OUTPUT / "figure5_distance_vs_logdistance.png", dpi=300, bbox_inches="tight")
 
 # Figure 6: partial residuals for age from M4
 pr = fits["M4"].resid + fits["M4"].params["age"] * train["age"]
@@ -121,7 +124,7 @@ plt.plot(lw[:, 0], lw[:, 1], color="red", lw=2)
 plt.xlabel("House age (years)")
 plt.ylabel("Partial residual, log(price)")
 plt.title("Figure 6. Partial residuals for house age (M4)")
-plt.savefig("model_selection_output/figure6_age_partial_residual.png", dpi=300, bbox_inches="tight")
+plt.savefig(OUTPUT / "figure6_age_partial_residual.png", dpi=300, bbox_inches="tight")
 
 # Figure 7: Box-Cox profile log-likelihood, X from M3
 X = fits["M3"].model.exog
@@ -140,7 +143,7 @@ plt.xlabel("lambda")
 plt.ylabel("Profile log-likelihood")
 plt.title("Figure 7. Box-Cox profile for the response")
 plt.legend()
-plt.savefig("model_selection_output/figure7_boxcox.png", dpi=300, bbox_inches="tight")
+plt.savefig(OUTPUT / "figure7_boxcox.png", dpi=300, bbox_inches="tight")
 
 # Figure 8: residuals vs fitted, M3 vs M5
 fig, ax = plt.subplots(1, 2, figsize=(10, 4))
@@ -156,7 +159,7 @@ ax[1].set_ylabel("Studentized residuals")
 ax[1].set_title("M5: response = log(price)")
 fig.suptitle("Figure 8. Residuals against fitted values")
 fig.tight_layout()
-fig.savefig("model_selection_output/figure8_residuals_raw_vs_log.png", dpi=300, bbox_inches="tight")
+fig.savefig(OUTPUT / "figure8_residuals_raw_vs_log.png", dpi=300, bbox_inches="tight")
 
 print("\nBreusch-Pagan M3: p = %.4f" % sm.stats.diagnostic.het_breuschpagan(fits["M3"].resid, fits["M3"].model.exog)[1])
 print("Breusch-Pagan M5: p = %.4f" % sm.stats.diagnostic.het_breuschpagan(fits["M5"].resid, fits["M5"].model.exog)[1])
@@ -174,7 +177,7 @@ print("\nsqrt(price) model: adj_R2 = %.4f, CV_MSE = %.2f, Breusch-Pagan p = %.4f
       % (m_sqrt.rsquared_adj, np.mean(errors), sm.stats.diagnostic.het_breuschpagan(m_sqrt.resid, m_sqrt.model.exog)[1]))
 
 # Selected model: M5
-with open("model_selection_output/final_model_summary.txt", "w") as f:
+with open(OUTPUT / "final_model_summary.txt", "w") as f:
     f.write("Selected model: " + formulas["M5"] + "\n\n")
     f.write(fits["M5"].summary().as_text())
 print(fits["M5"].summary())

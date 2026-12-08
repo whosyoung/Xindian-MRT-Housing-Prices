@@ -197,7 +197,7 @@ def plot_residuals_by_location_and_time(train, model):
 
 
 def main():
-    train = pd.read_csv(ROOT / "train_data.csv")
+    train = pd.read_csv(ROOT / "data" / "train_data.csv")
     age_mean = train["age"].mean()
     train = train.assign(age_centered=train["age"] - age_mean,
                          log_distance=np.log(train["distance"]), log_price=np.log(train["price"]))
