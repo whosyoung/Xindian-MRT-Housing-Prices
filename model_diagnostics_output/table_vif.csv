@@ -1,0 +1,8 @@
+original_term,vif_original,centered_term,vif_centered
+log_distance,3.144830458,log_distance,3.144830458
+age,16.15101055,age_centered,1.254216751
+I(age ** 2),16.12073204,I(age_centered ** 2),1.431968461
+date,1.034383078,date,1.034383078
+stores,1.993372369,stores,1.993372369
+latitude,1.412448596,latitude,1.412448596
+longitude,1.908625651,longitude,1.908625651

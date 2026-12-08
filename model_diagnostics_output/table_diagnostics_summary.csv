@@ -1,0 +1,2 @@
+n,parameters,mean_age_training,adjusted_r2,distance_coefficient,breusch_pagan_lm_p,reset_hc3_f_p,jarque_bera_p,residual_skewness,residual_kurtosis,cooks_cutoff,leverage_cutoff,large_residual_count,high_leverage_count,high_cooks_distance_count,unique_coordinate_pairs
+331,8,17.6265861,0.7302018111,-0.1436462317,0.52505657,0.8173515522,0,-1.085243357,15.58078022,0.01208459215,0.04833836858,2,14,19,218
