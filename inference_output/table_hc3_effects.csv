@@ -1,0 +1,12 @@
+effect,pct,hc3_lo,hc3_hi
+distance +10%,-1.3598,-1.6459,-1.0728
+distance doubled,-9.4772,-11.3694,-7.5446
+age: mean -> mean+1 year,-0.7196,-0.8946,-0.5444
+age 20 vs 0,-24.3141,-29.5318,-18.7102
+date +1 month,1.4806,0.8362,2.1292
+date +12 months (model-implied),19.2880,10.5088,28.7648
+date +11 months (sample span),17.5476,9.5924,26.0803
+stores +1,1.1722,0.1755,2.1788
+latitude +0.01 deg,9.7077,6.6477,12.8555
+longitude +0.01 deg,3.5196,1.8297,5.2375
+"age turning point (years), HC3 delta method",26.8782,22.3953,31.3612
