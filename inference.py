@@ -1,11 +1,35 @@
-import pandas as pd, numpy as np, scipy.stats as st, sys, os
+"""Run M5 inference on the saved training split with python inference.py."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import scipy.stats as st
 import statsmodels.formula.api as smf
-# Usage: python inference.py <UCI data.csv> <output folder>
-out=sys.argv[2]; os.makedirs(out,exist_ok=True)
-df=pd.read_csv(sys.argv[1])
-df.columns=["No","date","age","distance","stores","latitude","longitude","price"]  # UCI column order
-df['date']=2012+np.round((df.date-2012)*12)/12   # month-exact dates as in the Excel workbook
-tr=df.sample(frac=0.8,random_state=42).reset_index(drop=True)
+
+ROOT = Path(__file__).resolve().parent
+TRAIN = ROOT / "data" / "train_data.csv"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("input_csv", nargs="?", type=Path, default=TRAIN,
+                    help="Saved training CSV (default) or an original eight-column UCI CSV")
+parser.add_argument("output_dir", nargs="?", type=Path, default=ROOT / "inference_output")
+args = parser.parse_args()
+
+tr = pd.read_csv(args.input_csv)
+if tr.shape[1] == 8:
+    # Preserve the original raw-CSV command line and its seeded split.
+    tr.columns = ["No", "date", "age", "distance", "stores", "latitude", "longitude", "price"]
+    tr["date"] = 2012 + np.round((tr["date"] - 2012) * 12) / 12
+    tr = tr.sample(frac=0.8, random_state=42).reset_index(drop=True)
+elif args.input_csv.resolve() in {
+    (ROOT / "data" / "cleaned_data.csv").resolve(),
+    (ROOT / "data" / "test_data.csv").resolve(),
+}:
+    parser.error("Use data/train_data.csv for inference, or run python inference.py with no arguments.")
+
+out = args.output_dir
+out.mkdir(parents=True, exist_ok=True)
 tr['log_price']=np.log(tr.price); tr['log_distance']=np.log(tr.distance)
 AGE_MEAN=tr.age.mean(); tr['age_c']=tr.age-AGE_MEAN
 print('n',len(tr),'age mean',AGE_MEAN)
@@ -56,12 +80,36 @@ for lab,f in seq:
     pr.append(dict(model=lab,coef=r.params['log_distance'],se=r.bse['log_distance'],ci_lo=r.conf_int().loc['log_distance',0],ci_hi=r.conf_int().loc['log_distance',1],hc3_se=hr.bse[i],adj_r2=r.rsquared_adj))
 pr=pd.DataFrame(pr); pr.to_csv(f'{out}/table_distance_adjustment.csv',index=False,float_format='%.6g'); print(pr.round(4).to_string())
 # Distance effect translations
-b=m.params['log_distance']; lo,hi=m.conf_int().loc['log_distance']; hl,hh=h.conf_int()[1]
-eff=[]
-for lab,ratio in [('1% farther',1.01),('10% farther',1.10),('25% farther',1.25),('50% farther',1.5),('Doubling distance',2.0),('300 m -> 1,000 m',1000/300),('100 m -> 1,000 m',10.0),('500 m -> 2,000 m',4.0)]:
-    f=lambda c: 100*(ratio**c-1)
-    eff.append(dict(change=lab,ratio=ratio,pct_change=f(b),ci_lo=f(hi),ci_hi=f(lo),hc3_lo=f(hh),hc3_hi=f(hl)))
-eff=pd.DataFrame(eff); eff.to_csv(f'{out}/table_distance_effects.csv',index=False,float_format='%.4g'); print(eff.round(2).to_string())
+distance_coef = m.params["log_distance"]
+ols_interval = m.conf_int().loc["log_distance"]
+hc3_interval = h.conf_int()[names.index("log_distance")]
+distance_changes = [
+    ("1% farther", 1.01),
+    ("10% farther", 1.10),
+    ("25% farther", 1.25),
+    ("50% farther", 1.5),
+    ("Doubling distance", 2.0),
+    ("300 m -> 1,000 m", 1000 / 300),
+    ("100 m -> 1,000 m", 10.0),
+    ("500 m -> 2,000 m", 4.0),
+]
+effects = []
+for label, ratio in distance_changes:
+    # Order the endpoints on the signed percentage-change scale.
+    ci_lo, ci_hi = sorted(100 * (ratio**coef - 1) for coef in ols_interval)
+    hc3_lo, hc3_hi = sorted(100 * (ratio**coef - 1) for coef in hc3_interval)
+    effects.append({
+        "change": label,
+        "ratio": ratio,
+        "pct_change": 100 * (ratio**distance_coef - 1),
+        "ci_lo": ci_lo,
+        "ci_hi": ci_hi,
+        "hc3_lo": hc3_lo,
+        "hc3_hi": hc3_hi,
+    })
+effects = pd.DataFrame(effects)
+effects.to_csv(out / "table_distance_effects.csv", index=False, float_format="%.6g")
+print(effects.round(2).to_string())
 # Age: marginal effect & turning point (delta method)
 V=m.cov_params(); Vh=pd.DataFrame(h.cov_params(),index=names,columns=names)
 ba,bq=m.params['age_c'],m.params['I(age_c ** 2)']
